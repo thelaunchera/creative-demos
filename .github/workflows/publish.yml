@@ -22,24 +22,16 @@ jobs:
       - name: Prepare static site
         run: |
           cp -a /tmp/site/recovered /tmp/publish
-          mkdir -p /tmp/publish/demos
-          cp -a /tmp/site/the-nail-room /tmp/publish/demos/the-nail-room
-          git init /tmp/nail-source
-          git -C /tmp/nail-source fetch --depth 1 https://github.com/thelaunchera/the-launch-era-new-website-.git 5962e7b3553a5b08a8e9943e8d45d30c3a3c7128
-          git -C /tmp/nail-source checkout FETCH_HEAD -- public/demos/penn-nails-spa/assets
-          mkdir -p /tmp/publish/demos/the-nail-room/assets
-          for name in chrome french neon blush blue pink pedicure swatches almond-french crystal-french gold-french pink-orchid; do
-            cp "/tmp/nail-source/public/demos/penn-nails-spa/assets/$name.webp" /tmp/publish/demos/the-nail-room/assets/
-          done
-          python3 - <<'NAILS'
-          from pathlib import Path
-          import re
-          p=Path('/tmp/publish/demos/the-nail-room/index.html')
-          s=p.read_text()
-          names=iter('chrome french neon blush blue pink pedicure swatches almond-french crystal-french gold-french pink-orchid'.split())
-          s=re.sub(r'<img src="data:image/svg\+xml,[^"]+" alt="Demo image placeholder">',lambda m:'<img src="assets/'+next(names)+'.webp" alt="Nail design inspiration">',s)
-          p.write_text(s)
-          NAILS
+          mkdir -p /tmp/publish/demos/knockout-deli
+          git init /tmp/knockout-source
+          git -C /tmp/knockout-source fetch --depth 1 https://github.com/thelaunchera/the-launch-era-new-website-.git e3992afdc15c8da68ca17ccfd0b87d83ccdec822
+          git -C /tmp/knockout-source checkout FETCH_HEAD -- demo-source/knockout-deli scripts/build-knockout-deli-public.mjs scripts/refresh-knockout-menu.mjs scripts/upgrade-knockout-pickup.mjs
+          unzip -q /tmp/knockout-source/demo-source/knockout-deli/Knockout-Deli-website-bundle.zip -d /tmp/knockout-unpacked
+          original=$(find /tmp/knockout-unpacked -name index.html -exec grep -l 'id="menu-grid"' {} + | head -n 1)
+          test -n "$original"
+          cp -a "$(dirname "$original")/." /tmp/publish/demos/knockout-deli/
+          cd /tmp/knockout-source
+          node scripts/build-knockout-deli-public.mjs /tmp/publish/demos/knockout-deli
           python3 - <<'PY'
           from pathlib import Path
           import re
@@ -50,7 +42,7 @@ jobs:
                   s=p.read_text(errors='replace')
                   s=re.sub(r'(?<![\w./-])/(assets|demos)/',lambda m:prefix+m.group(0),s)
                   p.write_text(s)
-          names={'sova':'SOVA','golden-grid':'Golden Grid','la-vie-in-pink':'La Vie in Pink','marea-wigs-miami':'Marea Wigs Miami','casa-brownie':'Casa Brownie','the-nail-room':'The Nail Room'}
+          names={'sova':'SOVA','golden-grid':'Golden Grid','la-vie-in-pink':'La Vie in Pink','marea-wigs-miami':'Marea Wigs Miami','casa-brownie':'Casa Brownie','knockout-deli':'Knockout Deli'}
           links=''.join(f'<li><a href="demos/{slug}/">{name}</a></li>' for slug,name in names.items())
           (root/'index.html').write_text('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Creative Demos</title><body><h1>Creative Demos</h1><p>Independent creative concepts by Dailin.</p><ul>'+links+'</ul></body></html>')
           (root/'.nojekyll').touch()
