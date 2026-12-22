@@ -24,6 +24,22 @@ jobs:
           cp -a /tmp/site/recovered /tmp/publish
           mkdir -p /tmp/publish/demos
           cp -a /tmp/site/the-nail-room /tmp/publish/demos/the-nail-room
+          git init /tmp/nail-source
+          git -C /tmp/nail-source fetch --depth 1 https://github.com/thelaunchera/the-launch-era-new-website-.git 5962e7b3553a5b08a8e9943e8d45d30c3a3c7128
+          git -C /tmp/nail-source checkout FETCH_HEAD -- public/demos/penn-nails-spa/assets
+          mkdir -p /tmp/publish/demos/the-nail-room/assets
+          for name in chrome french neon blush blue pink pedicure swatches almond-french crystal-french gold-french pink-orchid; do
+            cp "/tmp/nail-source/public/demos/penn-nails-spa/assets/$name.webp" /tmp/publish/demos/the-nail-room/assets/
+          done
+          python3 - <<'NAILS'
+          from pathlib import Path
+          import re
+          p=Path('/tmp/publish/demos/the-nail-room/index.html')
+          s=p.read_text()
+          names=iter('chrome french neon blush blue pink pedicure swatches almond-french crystal-french gold-french pink-orchid'.split())
+          s=re.sub(r'<img src="data:image/svg\+xml,[^"]+" alt="Demo image placeholder">',lambda m:'<img src="assets/'+next(names)+'.webp" alt="Nail design inspiration">',s)
+          p.write_text(s)
+          NAILS
           python3 - <<'PY'
           from pathlib import Path
           import re
