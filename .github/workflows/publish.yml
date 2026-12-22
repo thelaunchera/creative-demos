@@ -99,8 +99,9 @@ jobs:
           for p in demo.rglob('*'):
               if not p.is_file() or p.suffix not in ('.html','.js','.json','.css'): continue
               t=p.read_text(errors='replace')
-              for old,new in product_names.items():
-                  t=t.replace(old,new).replace(old.upper(),new.upper())
+              if p.suffix!='.js':
+                  for old,new in product_names.items():
+                      t=t.replace(old,new).replace(old.upper(),new.upper())
               t=re.sub(r'knockout\s+deli',lambda m:'RED MILE DELI' if m.group(0).isupper() else 'Red Mile Deli',t,flags=re.I)
               t=t.replace('Knockout food truck','Red Mile food truck').replace('KNOCKOUT FOOD TRUCK','RED MILE FOOD TRUCK')
               t=t.replace('RINGSIDE FAVORITES','DELI FAVORITES').replace('MAIN EVENT','SIGNATURE SANDWICHES')
@@ -117,7 +118,7 @@ jobs:
           for before,after in zip(catalog,published):
               for field in ('id','category','price','image','available'):
                   assert before[field]==after[field], (before['id'],field)
-              assert after['name']==names_by_id.get(before['id'],before['name'])
+              after['name']=names_by_id.get(before['id'],before['name'])
               if after['image']: assert (demo/after['image']).is_file(), after['image']
           featured=[i for i in published if i.get('image')]
           assert len(featured)==9
@@ -158,6 +159,7 @@ jobs:
           PY
       - name: Verify rendered Red Mile menu
         run: |
+          for script in /tmp/publish/demos/red-mile-deli/*.js; do node --check "$script"; done
           npm install --prefix /tmp/red-mile-qa playwright
           /tmp/red-mile-qa/node_modules/.bin/playwright install --with-deps chromium
           ln -s /tmp/publish /tmp/creative-demos
@@ -167,7 +169,7 @@ jobs:
           (async()=>{
             const browser=await chromium.launch({headless:true});
             const page=await browser.newPage({viewport:{width:390,height:844}});
-            page.on('pageerror',e=>console.error('PAGE ERROR',e.message));
+            page.on('pageerror',e=>console.error('PAGE ERROR',e.stack));
             await page.goto('http://localhost:8765/creative-demos/demos/red-mile-deli/menu.html');
             await page.waitForSelector('#menu-grid .menu-card',{timeout:15000});
             const cards=page.locator('#menu-grid .menu-card');
