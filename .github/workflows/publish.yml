@@ -145,6 +145,33 @@ jobs:
           (root/'.nojekyll').touch()
           for slug in names: assert (root/'demos'/slug/'index.html').is_file()
           PY
+      - name: Verify rendered Red Mile menu
+        run: |
+          npm install --prefix /tmp/red-mile-qa playwright
+          /tmp/red-mile-qa/node_modules/.bin/playwright install --with-deps chromium
+          ln -s /tmp/publish /tmp/creative-demos
+          python3 -m http.server 8765 --directory /tmp >/tmp/red-mile-http.log 2>&1 &
+          cat >/tmp/red-mile-qa/check.cjs <<'JS'
+          const {chromium}=require('playwright');
+          (async()=>{
+            const browser=await chromium.launch({headless:true});
+            const page=await browser.newPage({viewport:{width:390,height:844}});
+            page.on('pageerror',e=>console.error('PAGE ERROR',e.message));
+            await page.goto('http://localhost:8765/creative-demos/demos/red-mile-deli/menu.html');
+            await page.waitForSelector('#menu-grid .menu-card',{timeout:15000});
+            const cards=page.locator('#menu-grid .menu-card');
+            const count=await cards.count();
+            const photos=await page.locator('#menu-grid .menu-card img').evaluateAll(imgs=>imgs.map(i=>({src:i.getAttribute('src'),alt:i.alt})));
+            console.log(JSON.stringify({count,photos},null,2));
+            if(count!==29||photos.length<9)throw Error('Original menu cards or photos missing');
+            for(const photo of photos){
+              const response=await page.request.get(new URL(photo.src,page.url()).href);
+              if(!response.ok())throw Error('Missing food photo '+photo.src);
+            }
+            await browser.close();
+          })().catch(e=>{console.error(e);process.exit(1)});
+          JS
+          node /tmp/red-mile-qa/check.cjs
       - uses: actions/configure-pages@v5
         with:
           enablement: true
