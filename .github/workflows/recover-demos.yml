@@ -10,9 +10,13 @@ jobs:
   recover:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: main
+      - name: Clone destination with native object format
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git -c http.extraHeader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)" clone --branch main --depth 1 "https://github.com/$GITHUB_REPOSITORY.git" /tmp/destination
+          cp -a /tmp/destination/. "$GITHUB_WORKSPACE/"
+          git config --local http.extraHeader "AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
       - name: Retrieve historical public source
         run: |
           git init /tmp/source
