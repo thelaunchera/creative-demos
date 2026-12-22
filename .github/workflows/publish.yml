@@ -119,7 +119,18 @@ jobs:
                   assert before[field]==after[field], (before['id'],field)
               assert after['name']==names_by_id.get(before['id'],before['name'])
               if after['image']: assert (demo/after['image']).is_file(), after['image']
-          print(f'Red Mile menu verified: {len(published)} original dishes and transparent logo')
+          featured=[i for i in published if i.get('image')]
+          assert len(featured)==9
+          # Retain the exact historical food photographs, with neutral public filenames.
+          for item in featured:
+              source=demo/item['image']
+              target=demo/'assets'/('red-mile-food-'+str(featured.index(item)+1)+source.suffix)
+              import shutil
+              shutil.copyfile(source,target)
+              item['image']='./assets/'+target.name
+          app=app[:m.start(1)]+json.dumps(featured,ensure_ascii=True)+app[m.end(1):]
+          (demo/'app.js').write_text(app)
+          print(f'Red Mile menu verified: {len(featured)} original photographed dishes and transparent logo')
           menu=demo/'menu.html'
           t=menu.read_text()
           t=t.replace('</body>',"""<script>
@@ -163,7 +174,8 @@ jobs:
             const count=await cards.count();
             const photos=await page.locator('#menu-grid .menu-card img').evaluateAll(imgs=>imgs.map(i=>({src:i.getAttribute('src'),alt:i.alt})));
             console.log(JSON.stringify({count,photos},null,2));
-            if(count!==29||photos.length<9)throw Error('Original menu cards or photos missing');
+            if(count!==9||photos.length!==9)throw Error('Original menu cards or photos missing');
+            if(photos.some(p=>!p.src.includes('red-mile-food-')))throw Error('Unexpected food image');
             for(const photo of photos){
               const response=await page.request.get(new URL(photo.src,page.url()).href);
               if(!response.ok())throw Error('Missing food photo '+photo.src);
