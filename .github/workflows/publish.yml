@@ -22,27 +22,41 @@ jobs:
       - name: Prepare static site
         run: |
           cp -a /tmp/site/recovered /tmp/publish
-          mkdir -p /tmp/publish/demos/knockout-deli
+          mkdir -p /tmp/publish/demos/red-mile-deli
           git init /tmp/knockout-source
           git -C /tmp/knockout-source fetch --depth 1 https://github.com/thelaunchera/the-launch-era-new-website-.git e3992afdc15c8da68ca17ccfd0b87d83ccdec822
           git -C /tmp/knockout-source checkout FETCH_HEAD -- demo-source/knockout-deli scripts/build-knockout-deli-public.mjs scripts/refresh-knockout-menu.mjs scripts/upgrade-knockout-pickup.mjs
           unzip -q /tmp/knockout-source/demo-source/knockout-deli/Knockout-Deli-website-bundle.zip -d /tmp/knockout-unpacked
           original=$(find /tmp/knockout-unpacked -name index.html -exec grep -l 'id="menu-grid"' {} + | head -n 1)
           test -n "$original"
-          cp -a "$(dirname "$original")/." /tmp/publish/demos/knockout-deli/
+          cp -a "$(dirname "$original")/." /tmp/publish/demos/red-mile-deli/
           cd /tmp/knockout-source
-          node scripts/build-knockout-deli-public.mjs /tmp/publish/demos/knockout-deli
+          node scripts/build-knockout-deli-public.mjs /tmp/publish/demos/red-mile-deli
           python3 - <<'PY'
           from pathlib import Path
           import re
           root=Path('/tmp/publish')
+          demo=root/'demos'/'red-mile-deli'
+          for p in demo.rglob('*'):
+              if p.is_file() and p.suffix in ('.html','.js','.json','.css'):
+                  t=p.read_text(errors='replace')
+                  t=t.replace('KNOCKOUT DELI','RED MILE DELI').replace('Knockout Deli','Red Mile Deli').replace('Knockout-style','Red Mile-style').replace('THE KNOCKOUT EMAIL CLUB','THE RED MILE EMAIL CLUB').replace('CLUB DE CORREOS KNOCKOUT','CLUB DE CORREOS RED MILE').replace('A KNOCKOUT?','A RED MILE BITE?').replace('UN KNOCKOUT?','UN BUEN SÁNDWICH?').replace('THE REAL RED MILE DELI TRUCK','THE RED MILE DELI TRUCK').replace('EL TRUCK REAL DE RED MILE DELI','EL TRUCK DE RED MILE DELI').replace('DESIGN CONCEPT BY THE LAUNCH ERA','DESIGN CONCEPT BY DAILIN CREATES')
+                  t=re.sub(r'<a\\b[^>]*href=["\\\']https?://[^"\\\']*(?:doordash\\.com|linktr\\.ee/knockoutdeli)[^"\\\']*["\\\'][^>]*>.*?</a>','',t,flags=re.I|re.S)
+                  t=t.replace('https://www.doordash.com/store/42538456','#').replace('https://linktr.ee/knockoutdeli','#')
+                  if p==demo/'index.html':
+                      t=re.sub(r'<img\\b[^>]*>',lambda m:m.group(0) if 'logo-knockout' in m.group(0) else '<span role="img" aria-label="New campaign photography pending" style="display:block;min-height:220px;background:#302a28"></span>',t)
+                      t=t.replace('CONCEPT PREVIEW — NOT AN OFFICIAL BUSINESS WEBSITE','FICTIONAL BRAND CONCEPT — NO REAL ORDERS OR PAYMENTS')
+                  if p.suffix=='.html':
+                      t=re.sub(r'<img\\b[^>]*logo-knockout[^>]*>', '<span style="font-weight:900;letter-spacing:.04em">RED MILE DELI</span>',t,flags=re.I)
+                      t=re.sub(r'<link[^>]*rel="icon"[^>]*logo-knockout[^>]*>','',t,flags=re.I)
+                  p.write_text(t)
           prefix='/creative-demos'
           for p in root.rglob('*'):
               if p.is_file() and p.suffix in ('.html','.css','.js'):
                   s=p.read_text(errors='replace')
                   s=re.sub(r'(?<![\w./-])/(assets|demos)/',lambda m:prefix+m.group(0),s)
                   p.write_text(s)
-          names={'sova':'SOVA','golden-grid':'Golden Grid','la-vie-in-pink':'La Vie in Pink','marea-wigs-miami':'Marea Wigs Miami','casa-brownie':'Casa Brownie','knockout-deli':'Knockout Deli'}
+          names={'sova':'SOVA','golden-grid':'Golden Grid','la-vie-in-pink':'La Vie in Pink','marea-wigs-miami':'Marea Wigs Miami','casa-brownie':'Casa Brownie','red-mile-deli':'Red Mile Deli'}
           links=''.join(f'<li><a href="demos/{slug}/">{name}</a></li>' for slug,name in names.items())
           (root/'index.html').write_text('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Creative Demos</title><body><h1>Creative Demos</h1><p>Independent creative concepts by Dailin.</p><ul>'+links+'</ul></body></html>')
           (root/'.nojekyll').touch()
