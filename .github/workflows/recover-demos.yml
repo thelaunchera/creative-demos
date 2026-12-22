@@ -1,0 +1,33 @@
+name: Recover creative demos
+on:
+  push:
+    paths:
+      - '.github/workflows/recover-demos.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  recover:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Retrieve historical public source
+        run: |
+          git init /tmp/source
+          git -C /tmp/source fetch --depth=1 https://github.com/thelaunchera/the-launch-era-new-website-.git 0f0bebe5788fad02341139ecadabe1797a42898a
+          git -C /tmp/source checkout --detach FETCH_HEAD
+      - name: Copy selected concepts for review
+        run: |
+          mkdir -p recovered/demos
+          for demo in sova golden-grid la-vie-in-pink marea-wigs-miami casa-brownie; do
+            test -f "/tmp/source/public/demos/$demo/index.html"
+            cp -a "/tmp/source/public/demos/$demo" recovered/demos/
+          done
+          find recovered -type f | sort > recovery-manifest.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add recovered recovery-manifest.txt
+          if ! git diff --cached --quiet; then
+            git commit -m "Recover five original creative demo directories for review"
+            git push
+          fi
