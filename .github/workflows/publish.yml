@@ -49,7 +49,7 @@ jobs:
                   t=p.read_text(errors='replace')
                   t=t.replace('KNOCKOUT DELI','RED MILE DELI').replace('Knockout Deli','Red Mile Deli').replace('Knockout-style','Red Mile-style').replace('THE KNOCKOUT EMAIL CLUB','THE RED MILE EMAIL CLUB').replace('CLUB DE CORREOS KNOCKOUT','CLUB DE CORREOS RED MILE').replace('A KNOCKOUT?','A RED MILE BITE?').replace('UN KNOCKOUT?','UN BUEN SÁNDWICH?').replace('THE REAL RED MILE DELI TRUCK','THE RED MILE DELI TRUCK').replace('EL TRUCK REAL DE RED MILE DELI','EL TRUCK DE RED MILE DELI').replace('DESIGN CONCEPT BY THE LAUNCH ERA','DESIGN CONCEPT BY DAILIN CREATES')
                   t=re.sub(r"https?://(?:www\.)?doordash\.com[^\s\"'<>()\\]*",'https://www.doordash.com/',t)
-                  t=re.sub(r'https?://linktr\.ee/knockoutdeli[^\s"<>]*','#',t,flags=re.I)
+                  t=re.sub(r"https?://linktr\.ee/knockoutdeli[^\s\"'<>`]*",'#',t,flags=re.I)
                   if p.suffix=='.html':
                       t=t.replace('DOORDASH </a>','DOORDASH (EXTERNAL APP) </a>')
                       t=t.replace('</body>','<aside style="padding:12px;text-align:center;background:#171515;color:white">Fictional brand concept · Window pickup is a simulation only. No real orders or payments. DoorDash opens its general website, not a Red Mile Deli store.</aside></body>')
