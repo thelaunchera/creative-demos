@@ -39,6 +39,8 @@ jobs:
           for slug in names: assert (root/'demos'/slug/'index.html').is_file()
           PY
       - uses: actions/configure-pages@v5
+        with:
+          enablement: true
       - uses: actions/upload-pages-artifact@v3
         with:
           path: /tmp/publish
