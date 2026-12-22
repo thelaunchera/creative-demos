@@ -32,6 +32,10 @@ jobs:
           cp -a "$(dirname "$original")/." /tmp/publish/demos/red-mile-deli/
           cd /tmp/knockout-source
           node scripts/build-knockout-deli-public.mjs /tmp/publish/demos/red-mile-deli
+          mkdir -p /tmp/publish/demos/red-mile-deli/command-center /tmp/publish/assets
+          cp /tmp/site/red-mile-command/index.html /tmp/publish/demos/red-mile-deli/command-center/index.html
+          git -C /tmp/knockout-source checkout FETCH_HEAD -- public/assets/tle-demo-locale-20261108.js
+          cp /tmp/knockout-source/public/assets/tle-demo-locale-20261108.js /tmp/publish/assets/
           python3 - <<'PY'
           from pathlib import Path
           import re
@@ -47,6 +51,7 @@ jobs:
                       t=t.replace('DOORDASH </a>','DOORDASH (EXTERNAL APP) </a>')
                       t=t.replace('</body>','<aside style="padding:12px;text-align:center;background:#171515;color:white">Fictional brand concept · Window pickup is a simulation only. No real orders or payments. DoorDash opens its general website, not a Red Mile Deli store.</aside></body>')
                   if p==demo/'index.html':
+                      t=t.replace('</footer>','<a href="./command-center/">COMMAND CENTER DEMO</a></footer>')
                       t=re.sub(r'<img\\b[^>]*>',lambda m:m.group(0) if 'logo-knockout' in m.group(0) else '<span role="img" aria-label="New campaign photography pending" style="display:block;min-height:220px;background:#302a28"></span>',t)
                       t=t.replace('CONCEPT PREVIEW — NOT AN OFFICIAL BUSINESS WEBSITE','FICTIONAL BRAND CONCEPT — NO REAL ORDERS OR PAYMENTS')
                   if p.suffix=='.html':
