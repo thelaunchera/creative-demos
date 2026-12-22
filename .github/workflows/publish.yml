@@ -1,0 +1,46 @@
+name: Publish creative demos
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: creative-pages
+  cancel-in-progress: true
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - name: Clone source
+        run: git clone --depth 1 --branch main "https://github.com/$GITHUB_REPOSITORY.git" /tmp/site
+      - name: Prepare static site
+        run: |
+          cp -a /tmp/site/recovered /tmp/publish
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          root=Path('/tmp/publish')
+          prefix='/creative-demos'
+          for p in root.rglob('*'):
+              if p.is_file() and p.suffix in ('.html','.css','.js'):
+                  s=p.read_text(errors='replace')
+                  s=re.sub(r'(?<![\w./-])/(assets|demos)/',lambda m:prefix+m.group(0),s)
+                  p.write_text(s)
+          names={'sova':'SOVA','golden-grid':'Golden Grid','la-vie-in-pink':'La Vie in Pink','marea-wigs-miami':'Marea Wigs Miami','casa-brownie':'Casa Brownie'}
+          links=''.join(f'<li><a href="demos/{slug}/">{name}</a></li>' for slug,name in names.items())
+          (root/'index.html').write_text('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Creative Demos</title><body><h1>Creative Demos</h1><p>Independent creative concepts by Dailin.</p><ul>'+links+'</ul></body></html>')
+          (root/'.nojekyll').touch()
+          for slug in names: assert (root/'demos'/slug/'index.html').is_file()
+          PY
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: /tmp/publish
+      - uses: actions/deploy-pages@v4
+        id: deploy
