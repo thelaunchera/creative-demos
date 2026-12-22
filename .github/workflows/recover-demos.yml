@@ -29,6 +29,26 @@ jobs:
             test -f "/tmp/source/public/demos/$demo/index.html"
             cp -a "/tmp/source/public/demos/$demo" recovered/demos/
           done
+          mkdir -p recovered/assets
+          python3 - <<'PY'
+          import pathlib,re,shutil
+          root=pathlib.Path('/tmp/source/public')
+          dest=pathlib.Path('recovered/assets')
+          pending=list(pathlib.Path('recovered/demos').rglob('*'))
+          seen=set()
+          while pending:
+              p=pending.pop()
+              if not p.is_file() or p.suffix not in ('.html','.css','.js'): continue
+              for name in re.findall(r'(?<![.\w])/assets/([\w./-]+)',p.read_text(errors='replace')):
+                  if name in seen or '..' in pathlib.PurePosixPath(name).parts: continue
+                  seen.add(name)
+                  src=root/'assets'/name
+                  if src.is_file():
+                      out=dest/name
+                      out.parent.mkdir(parents=True,exist_ok=True)
+                      shutil.copy2(src,out)
+                      pending.append(out)
+          PY
           find recovered -type f | sort > recovery-manifest.txt
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
