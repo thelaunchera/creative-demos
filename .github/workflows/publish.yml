@@ -61,7 +61,7 @@ jobs:
                   if p.suffix=='.html':
                       t=t.replace('assets/logo-knockout-deli-transparent.webp','brand-assets/logo.png')
                   if p==demo/'index.html':
-                      photos={'knockout-live-music.webp':'hero','08-real-truck-location.webp':'truck','01-hero-pastrami.webp':'pastrami','05-breakfast-sandwich.webp':'breakfast','02-menu-spread.webp':'food','knockout-community.webp':'events','04-customer-experience.webp':'pickup','07-order-online.webp':'packaging'}
+                      photos={'knockout-live-music.webp':'truck','08-real-truck-location.webp':'hero','01-hero-pastrami.webp':'pastrami','05-breakfast-sandwich.webp':'breakfast','02-menu-spread.webp':'food','knockout-community.webp':'events','04-customer-experience.webp':'pickup','07-order-online.webp':'packaging'}
                       for old,new in photos.items():
                           t=t.replace('assets/'+old,'brand-assets/'+new+'.png')
                       t=t.replace('The real red Red Mile Deli trailer, showing its original signage and service window','Red Mile Deli concept truck')
