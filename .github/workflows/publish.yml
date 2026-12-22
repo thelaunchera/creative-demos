@@ -22,6 +22,8 @@ jobs:
       - name: Prepare static site
         run: |
           cp -a /tmp/site/recovered /tmp/publish
+          mkdir -p /tmp/publish/demos
+          cp -a /tmp/site/the-nail-room /tmp/publish/demos/the-nail-room
           python3 - <<'PY'
           from pathlib import Path
           import re
@@ -32,7 +34,7 @@ jobs:
                   s=p.read_text(errors='replace')
                   s=re.sub(r'(?<![\w./-])/(assets|demos)/',lambda m:prefix+m.group(0),s)
                   p.write_text(s)
-          names={'sova':'SOVA','golden-grid':'Golden Grid','la-vie-in-pink':'La Vie in Pink','marea-wigs-miami':'Marea Wigs Miami','casa-brownie':'Casa Brownie'}
+          names={'sova':'SOVA','golden-grid':'Golden Grid','la-vie-in-pink':'La Vie in Pink','marea-wigs-miami':'Marea Wigs Miami','casa-brownie':'Casa Brownie','the-nail-room':'The Nail Room'}
           links=''.join(f'<li><a href="demos/{slug}/">{name}</a></li>' for slug,name in names.items())
           (root/'index.html').write_text('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Creative Demos</title><body><h1>Creative Demos</h1><p>Independent creative concepts by Dailin.</p><ul>'+links+'</ul></body></html>')
           (root/'.nojekyll').touch()
