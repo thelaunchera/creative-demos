@@ -245,6 +245,8 @@ const renderRequests=()=>{
  $("#request-descriptor").textContent=examples?.intro||"Sample inquiries for a fictional day.";
  const sample=examples?.cards||[["Pickup #RM-101","Sample customer · Classic Reuben","Preparing · Demo only"],["Pickup #RM-102","Sample customer · Breakfast wrap","Ready · Demo only"],["Catering inquiry","Sample community event · 25 guests","Pending · Demo only"]];
  $("#requests-list").innerHTML=sample.map(p=>'<article class="request"><span class="tag">EXAMPLE</span><h3 style="margin-top:12px">'+esc(p[0])+'</h3><div class="request-meta">'+esc(p[1])+'<br>'+esc(p[2])+'</div></article>').join("");
+ let orders=[];try{orders=JSON.parse(localStorage.getItem("red-mile-demo-orders-v1")||"[]")}catch(e){}
+ $("#requests-list").insertAdjacentHTML("afterbegin",orders.map(o=>'<article class="request"><span class="tag">SIMULATED PICKUP</span><h3>'+esc(o.id)+'</h3><div class="request-meta" style="white-space:pre-wrap">'+esc(o.summary)+'</div><button class="btn secondary" data-order-id="'+esc(o.id)+'">'+esc(o.status||"New · Mark preparing")+'</button></article>').join(""));
  window.TLELocale?.apply($("#requests-list"));
 };
 const render=()=>{
@@ -279,10 +281,11 @@ document.addEventListener("click",e=>{
  const addBtn=e.target.closest("[data-owner-command=add]");if(addBtn){add();return;}
  const editBtn=e.target.closest("[data-edit]");if(editBtn){edit(editBtn.dataset.edit);return;}
  const toggle=e.target.closest("[data-toggle]");if(toggle){const p=items.find(x=>x.id===toggle.dataset.toggle);if(!p)return;p.available=!p.available;persist();render();toast(p.available?"Available again":"Marked unavailable");return;}
+ const order=e.target.closest("[data-order-id]");if(order){try{const list=JSON.parse(localStorage.getItem("red-mile-demo-orders-v1")||"[]");const o=list.find(x=>x.id===order.dataset.orderId);if(o){o.status=o.status==="Preparing"?"Ready":o.status==="Ready"?"Completed":o.status==="Completed"?"Completed":"Preparing";localStorage.setItem("red-mile-demo-orders-v1",JSON.stringify(list));renderRequests()}}catch(e){}return;}
  const view=e.target.closest("[data-view]");if(view){setView(view.dataset.view);return;}
 });
 window.TLELocale?.init("owner");
-items=load();render();setView("dashboard");
+items=load();render();setView("dashboard");window.addEventListener("storage",e=>{if(e.key==="red-mile-demo-orders-v1")renderRequests()});window.addEventListener("pageshow",renderRequests);
 })();
 </script>
 <script src="/assets/tle-demo-locale-20261108.js"></script><script>window.TLELocale?.init("owner");</script>
