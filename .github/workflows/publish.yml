@@ -126,6 +126,13 @@ jobs:
           (()=>{const key='red-mile-demo-orders-v1';function add(){const slip=document.querySelector('#window-review-slip');if(!slip||!slip.querySelector('#pickup-done')||slip.querySelector('#rm-simulate'))return;const b=document.createElement('button');b.id='rm-simulate';b.type='button';b.className='km-order-choice';b.textContent='Send simulated pickup / Enviar pedido ficticio';b.onclick=()=>{try{const list=JSON.parse(localStorage.getItem(key)||'[]');const summary=document.querySelector('#window-cart-items')?.innerText||'Sample pickup';list.unshift({id:'RM-'+Date.now().toString().slice(-8),summary:summary.slice(0,1200),status:'New'});localStorage.setItem(key,JSON.stringify(list.slice(0,50)));b.disabled=true;b.textContent='Demo saved / Pedido ficticio guardado';}catch(e){b.textContent='Storage unavailable / Almacenamiento no disponible';}};slip.append(b);}new MutationObserver(add).observe(document.body,{childList:true,subtree:true});add();})();
           </script><a href="./command-center/">Command Center demo</a></body>""")
           menu.write_text(t)
+          # Version public assets so Safari cannot reuse the former logo or catalog.
+          import os
+          version=os.environ.get('GITHUB_SHA','red-mile')[:12]
+          for p in demo.rglob('*.html'):
+              t=p.read_text()
+              t=re.sub(r'((?:src|href)=["\x27](?:\./)?(?:brand-assets/logo\.png|app\.js|landing\.js|menu-redesign\.js|window-order\.js|landing\.css|menu-redesign\.css|menu-only\.css|styles\.css))(?:\?[^"\x27]*)?(["\x27])',lambda m:m.group(1)+'?v='+version+m.group(2),t)
+              p.write_text(t)
           prefix='/creative-demos'
           for p in root.rglob('*'):
               if p.is_file() and p.suffix in ('.html','.css','.js'):
